@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Audit Log</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>%F0%9F%94%90</text></svg>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<div class="dashboard-blob blob-one"></div>
+<div class="dashboard-blob blob-two"></div>
+
+<div class="card card-wide dashboard-card">
+
+    <div class="dashboard-header">
+        <div>
+            <h2>Audit Log</h2>
+            <p class="subtitle">Jejak semua aksi penting di sistem</p>
+        </div>
+    </div>
+
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Waktu</th>
+                    <th>Aktor</th>
+                    <th>Aksi</th>
+                    <th>Target</th>
+                    <th>Detail</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in logs %}
+                <tr>
+                    <td class="muted-cell">{{ log.timestamp.strftime('%d %b %Y, %H:%M:%S') }}</td>
+                    <td>{{ log.actor_username }}</td>
+                    <td><span class="action-tag action-{{ log.action | lower }}">{{ log.action }}</span></td>
+                    <td class="muted-cell">{{ log.target_username or '-' }}</td>
+                    <td class="muted-cell">{{ log.detail or '-' }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="empty-row">Belum ada aktivitas tercatat.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if pagination.pages > 1 %}
+    <div class="pagination">
+        <a class="page-link {{ 'disabled' if not pagination.has_prev else '' }}"
+           href="{{ url_for('admin.audit_log', page=pagination.prev_num) if pagination.has_prev else '#' }}">‹ Sebelumnya</a>
+
+        <span class="page-info">Halaman {{ pagination.page }} dari {{ pagination.pages }}</span>
+
+        <a class="page-link {{ 'disabled' if not pagination.has_next else '' }}"
+           href="{{ url_for('admin.audit_log', page=pagination.next_num) if pagination.has_next else '#' }}">Berikutnya ›</a>
+    </div>
+    {% endif %}
+
+    <div class="nav-links">
+        <a class="nav-link secondary" href="{{ url_for('admin.admin_home') }}">← Kembali ke Panel Admin</a>
+    </div>
+
+</div>
+
+</body>
+</html>

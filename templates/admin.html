@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Admin</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>%F0%9F%94%90</text></svg>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<div class="dashboard-blob blob-one"></div>
+<div class="dashboard-blob blob-two"></div>
+
+<div class="card card-wide dashboard-card">
+
+    <div class="dashboard-header">
+        <div>
+            <h2>Panel Admin</h2>
+            <p class="subtitle">Kelola user, role, dan status akun</p>
+        </div>
+        <a class="nav-link secondary audit-link" href="{{ url_for('admin.audit_log') }}">📜 Audit Log</a>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, msg in messages %}
+                <div class="alert alert-{{ 'error' if category == 'error' else 'success' }}">{{ msg }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <div class="stats-grid stats-grid-admin">
+        <div class="stat">
+            <span class="stat-label">Total User</span>
+            <span class="stat-value">{{ total_users }}</span>
+        </div>
+        <div class="stat">
+            <span class="stat-label">Admin</span>
+            <span class="stat-value">{{ total_admins }}</span>
+        </div>
+        <div class="stat">
+            <span class="stat-label">Disuspend</span>
+            <span class="stat-value {{ 'stat-bad' if total_suspended > 0 else '' }}">{{ total_suspended }}</span>
+        </div>
+    </div>
+
+    <form class="toolbar" method="GET" action="{{ url_for('admin.admin_home') }}">
+        <input type="text" name="q" placeholder="Cari username..." value="{{ search_query }}" class="toolbar-search">
+        <select name="role" class="toolbar-select">
+            <option value="">Semua role</option>
+            {% for r in role_choices %}
+                <option value="{{ r }}" {{ 'selected' if role_filter == r else '' }}>{{ r | capitalize }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="toolbar-btn">Cari</button>
+        {% if search_query or role_filter %}
+            <a href="{{ url_for('admin.admin_home') }}" class="toolbar-reset">Reset</a>
+        {% endif %}
+    </form>
+
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>User</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Bergabung</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in users %}
+                <tr>
+                    <td>
+                        <div class="table-user">
+                            <div class="avatar avatar-sm">{{ u.username[:2] | upper }}</div>
+                            <span>{{ u.username }}{% if u.username == username %} <em class="you-tag">(kamu)</em>{% endif %}</span>
+                        </div>
+                    </td>
+                    <td>
+                        <form method="POST" action="{{ url_for('admin.change_role', user_id=u.id) }}" class="inline-form">
+                            <select name="role" class="role-select role-select-{{ u.role }}" onchange="this.form.submit()"
+                                {{ 'disabled' if u.username == username else '' }}>
+                                {% for r in role_choices %}
+                                    <option value="{{ r }}" {{ 'selected' if u.role == r else '' }}>{{ r | capitalize }}</option>
+                                {% endfor %}
+                            </select>
+                        </form>
+                    </td>
+                    <td>
+                        <span class="status-pill {{ 'status-suspended' if u.is_suspended else 'status-active' }}">
+                            {{ 'Disuspend' if u.is_suspended else 'Aktif' }}
+                        </span>
+                    </td>
+                    <td class="muted-cell">{{ u.created_at.strftime('%d %b %Y') }}</td>
+                    <td>
+                        {% if u.username != username %}
+                            <button type="button" class="table-action-btn {{ 'action-activate' if u.is_suspended else 'action-suspend' }}"
+                                data-modal-trigger
+                                data-action="{{ url_for('admin.toggle_status', user_id=u.id) }}"
+                                data-message="{{ 'Aktifkan kembali akun ' ~ u.username ~ '?' if u.is_suspended else 'Nonaktifkan akun ' ~ u.username ~ '? User ini tidak akan bisa login.' }}">
+                                {{ 'Aktifkan' if u.is_suspended else 'Suspend' }}
+                            </button>
+                        {% else %}
+                            <span class="muted-cell">—</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="empty-row">Tidak ada user yang cocok dengan pencarian.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if pagination.pages > 1 %}
+    <div class="pagination">
+        <a class="page-link {{ 'disabled' if not pagination.has_prev else '' }}"
+           href="{{ url_for('admin.admin_home', page=pagination.prev_num, q=search_query, role=role_filter) if pagination.has_prev else '#' }}">‹ Sebelumnya</a>
+
+        <span class="page-info">Halaman {{ pagination.page }} dari {{ pagination.pages }}</span>
+
+        <a class="page-link {{ 'disabled' if not pagination.has_next else '' }}"
+           href="{{ url_for('admin.admin_home', page=pagination.next_num, q=search_query, role=role_filter) if pagination.has_next else '#' }}">Berikutnya ›</a>
+    </div>
+    {% endif %}
+
+    <div class="nav-links">
+        <a class="nav-link secondary" href="{{ url_for('dashboard.dashboard') }}">← Kembali ke Dashboard</a>
+    </div>
+
+</div>
+
+<!-- Modal konfirmasi reusable -->
+<div class="modal-overlay" id="confirmModal">
+    <div class="modal-box">
+        <p class="modal-message" id="modalMessage">Apakah kamu yakin?</p>
+        <div class="modal-actions">
+            <button type="button" class="modal-cancel" id="modalCancel">Batal</button>
+            <button type="button" class="modal-confirm" id="modalConfirm">Ya, Lanjutkan</button>
+        </div>
+    </div>
+</div>
+<form id="hiddenActionForm" method="POST" style="display:none;"></form>
+
+<script>
+    const modal = document.getElementById('confirmModal');
+    const modalMessage = document.getElementById('modalMessage');
+    const modalCancel = document.getElementById('modalCancel');
+    const modalConfirm = document.getElementById('modalConfirm');
+    const hiddenForm = document.getElementById('hiddenActionForm');
+    let pendingAction = null;
+
+    document.querySelectorAll('[data-modal-trigger]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            pendingAction = btn.getAttribute('data-action');
+            modalMessage.textContent = btn.getAttribute('data-message');
+            modal.classList.add('show');
+        });
+    });
+
+    function closeModal() {
+        modal.classList.remove('show');
+        pendingAction = null;
+    }
+
+    modalCancel.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+
+    modalConfirm.addEventListener('click', () => {
+        if (pendingAction) {
+            hiddenForm.action = pendingAction;
+            hiddenForm.submit();
+        }
+    });
+</script>
+
+</body>
+</html>

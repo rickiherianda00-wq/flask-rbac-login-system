@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daftar Akun</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>%F0%9F%94%90</text></svg>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<div class="card auth-card">
+
+    <div class="auth-icon">✨</div>
+    <h2>Buat Akun Baru</h2>
+    <p class="subtitle">Daftar untuk mulai menggunakan sistem</p>
+
+    {% if error %}
+        <div class="alert alert-error">{{ error }}</div>
+    {% endif %}
+
+    <form method="POST" action="{{ url_for('auth.register') }}">
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username" placeholder="Minimal 3 karakter"
+               value="{{ username }}" required autofocus>
+
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" placeholder="Minimal 6 karakter" required>
+
+        <label for="confirm_password">Konfirmasi Password</label>
+        <input type="password" id="confirm_password" name="confirm_password" placeholder="Ulangi password" required>
+
+        <button type="submit">Daftar</button>
+    </form>
+
+    <p class="footer-link">Sudah punya akun? <a href="{{ url_for('auth.login') }}">Login di sini</a></p>
+
+</div>
+
+</body>
+</html>

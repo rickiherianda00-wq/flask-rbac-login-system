@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>%F0%9F%94%90</text></svg>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<div class="card auth-card">
+
+    <div class="auth-icon">🔐</div>
+    <h2>Selamat Datang</h2>
+    <p class="subtitle">Masuk untuk melanjutkan ke dashboard</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, msg in messages %}
+                <div class="alert alert-{{ 'error' if category == 'error' else 'success' }}">{{ msg }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    {% if error %}
+        <div class="alert alert-error">{{ error }}</div>
+    {% endif %}
+
+    <form method="POST" action="{{ url_for('auth.login') }}">
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username" placeholder="Masukkan username"
+               value="{{ username }}" required autofocus>
+
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" placeholder="Masukkan password" required>
+
+        <label class="checkbox-row">
+            <input type="checkbox" name="remember">
+            <span>Ingat saya di perangkat ini</span>
+        </label>
+
+        <button type="submit">Login</button>
+    </form>
+
+    <p class="footer-link">Belum punya akun? <a href="{{ url_for('auth.register') }}">Daftar di sini</a></p>
+
+    <p class="demo-hint">Demo: admin/admin123 &middot; editor/editor123 &middot; user/user123</p>
+
+</div>
+
+</body>
+</html>

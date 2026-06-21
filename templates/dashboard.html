@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>%F0%9F%94%90</text></svg>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<div class="dashboard-blob blob-one"></div>
+<div class="dashboard-blob blob-two"></div>
+
+<div class="card dashboard-card">
+
+    <div class="dashboard-header">
+        <div>
+            <h2>Dashboard</h2>
+            <p class="subtitle">Halaman utama setelah login</p>
+        </div>
+        <button class="theme-toggle" id="themeToggle" type="button" aria-label="Ganti tema">
+            <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="5"></circle>
+                <line x1="12" y1="1" x2="12" y2="3"></line>
+                <line x1="12" y1="21" x2="12" y2="23"></line>
+                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                <line x1="1" y1="12" x2="3" y2="12"></line>
+                <line x1="21" y1="12" x2="23" y2="12"></line>
+                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+            </svg>
+        </button>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, msg in messages %}
+                <div class="alert alert-{{ 'error' if category == 'error' else 'success' }}">{{ msg }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <div class="welcome-box">
+        <div class="profile-row">
+            <div class="avatar-wrap">
+                <div class="avatar">{{ username[:2] | upper }}</div>
+                <span class="status-dot"></span>
+            </div>
+            <div>
+                <p>Selamat datang, <strong>{{ username }}</strong> <span class="wave">👋</span></p>
+                <span class="role-badge role-{{ role }}">{{ role }}</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat">
+            <span class="stat-label">Status</span>
+            <span class="stat-value stat-good">Aktif</span>
+        </div>
+        <div class="stat">
+            <span class="stat-label">Role</span>
+            <span class="stat-value">{{ role | capitalize }}</span>
+        </div>
+        <div class="stat">
+            <span class="stat-label">Bergabung</span>
+            <span class="stat-value">{{ member_since.strftime('%d %b %Y') if member_since else '-' }}</span>
+        </div>
+    </div>
+
+    <div class="history-box">
+        <p class="history-title">Riwayat Login Terakhir</p>
+        {% if recent_logins %}
+            <ul class="history-list">
+                {% for entry in recent_logins %}
+                    <li>
+                        <span class="history-dot"></span>
+                        <span>{{ entry.timestamp.strftime('%d %b %Y, %H:%M') }} WIB</span>
+                        <span class="history-ip">{{ entry.ip_address or '-' }}</span>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="history-empty">Ini adalah login pertamamu yang tercatat.</p>
+        {% endif %}
+    </div>
+
+    <div class="nav-links">
+        {% if role == "admin" %}
+            <a class="nav-link secondary" href="{{ url_for('admin.admin_home') }}">⚙️ Panel Admin</a>
+            <a class="nav-link secondary" href="{{ url_for('content.editor') }}">📝 Editor Page</a>
+        {% elif role == "editor" %}
+            <a class="nav-link secondary" href="{{ url_for('content.editor') }}">📝 Editor Page</a>
+        {% endif %}
+
+        <a class="nav-link danger" href="{{ url_for('auth.logout') }}">Logout</a>
+    </div>
+
+</div>
+
+<script>
+    const toggleBtn = document.getElementById('themeToggle');
+    const icon = document.getElementById('themeIcon');
+    const sunPath = `<circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>`;
+    const moonPath = `<path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>`;
+
+    if (localStorage.getItem('dashboardTheme') === 'dark') {
+        document.body.setAttribute('data-theme', 'dark');
+        icon.innerHTML = moonPath;
+    }
+
+    toggleBtn.addEventListener('click', () => {
+        const isDark = document.body.getAttribute('data-theme') === 'dark';
+        document.body.setAttribute('data-theme', isDark ? 'light' : 'dark');
+        icon.innerHTML = isDark ? sunPath : moonPath;
+        localStorage.setItem('dashboardTheme', isDark ? 'light' : 'dark');
+    });
+</script>
+
+</body>
+</html>

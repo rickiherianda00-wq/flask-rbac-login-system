@@ -1,0 +1,45 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editor Page</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>%F0%9F%94%90</text></svg>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<div class="dashboard-blob blob-one"></div>
+<div class="dashboard-blob blob-two"></div>
+
+<div class="card dashboard-card">
+
+    <div class="dashboard-header">
+        <div>
+            <h2>Editor Page</h2>
+            <p class="subtitle">Halaman khusus role admin & editor</p>
+        </div>
+    </div>
+
+    <div class="welcome-box">
+        <p>Halo, <strong>{{ username }}</strong>. Kamu mengakses halaman ini sebagai
+        <span class="role-badge role-{{ role }}">{{ role }}</span></p>
+    </div>
+
+    <p class="placeholder-note">
+        Ini adalah area kerja editor. Di sistem nyata, halaman ini bisa berisi
+        manajemen konten, draft artikel, atau alat kolaborasi lainnya sesuai
+        kebutuhan aplikasi.
+    </p>
+
+    <div class="nav-links">
+        <a class="nav-link secondary" href="{{ url_for('dashboard.dashboard') }}">← Kembali ke Dashboard</a>
+    </div>
+
+</div>
+
+</body>
+</html>

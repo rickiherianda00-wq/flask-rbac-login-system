@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Halaman Tidak Ditemukan</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>%F0%9F%94%90</text></svg>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<div class="card error-page">
+    <div class="error-icon">🧭</div>
+    <div class="error-code">404</div>
+    <h2>Halaman Tidak Ditemukan</h2>
+    <p>URL yang kamu tuju tidak tersedia. Mungkin alamatnya salah ketik atau sudah dipindahkan.</p>
+
+    <div class="nav-links">
+        <a class="nav-link secondary" href="{{ url_for('auth.home') }}">← Kembali ke Beranda</a>
+    </div>
+</div>
+
+</body>
+</html>
